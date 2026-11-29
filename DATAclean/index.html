@@ -729,7 +729,7 @@
     }
     /* 맨 위 바 오른쪽 칩 */
     .editor::after {
-      content: "v1.0";
+      content: "v1.1";
       position: absolute;
       top: 21px;
       right: 21px;
@@ -1084,6 +1084,10 @@
       color: var(--rx-k) !important;
     }
     .item-save-btn:hover { background: var(--rx-k) !important; color: #fff !important; }
+    /* 저장 · 복사 버튼 한 줄 */
+    .item-btn-row { display: flex; gap: 6px; }
+    .item-btn-row .item-save-btn { flex: 1; min-width: 0; }
+    .item-save-btn.copied { background: var(--rx-p) !important; color: #fff !important; }
     .spinner { border-color: var(--rx-g2) !important; border-top-color: var(--rx-p) !important; }
 
     /* 토스트 */
@@ -1851,7 +1855,10 @@
         body += clean
           ? `<div class="result-line">✓ 저장본 메타데이터 0개 <span class="muted">· PNG</span></div>`
           : `<div class="result-line">✓ PNG로 다시 그렸어요</div>`;
-        body += `<button type="button" class="item-save-btn" data-save="${it.id}">이 파일만 저장</button>`;
+        body += `<div class="item-btn-row">
+          <button type="button" class="item-save-btn" data-save="${it.id}">저장</button>
+          <button type="button" class="item-save-btn" data-copy="${it.id}" title="데이터가 지워진 이미지를 클립보드로 복사">복사</button>
+        </div>`;
       } else if (it.status === 'error') {
         body += `<div class="result-line error">저장할 수 없는 파일이에요</div>`;
       }
@@ -2007,6 +2014,33 @@
       setTimeout(() => URL.revokeObjectURL(url), 3000);
     }
 
+    // ==========================================
+    // 클립보드로 복사 (데이터 제거된 PNG)
+    // ==========================================
+    async function copyImage(blob, btn) {
+      if (!navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem === 'undefined') {
+        toast('이 브라우저는 이미지 복사를 지원하지 않습니다');
+        return;
+      }
+      try {
+        const png = blob.type === 'image/png' ? blob : new Blob([blob], { type: 'image/png' });
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+        toast('클립보드에 복사 완료 · Ctrl+V로 붙여넣기');
+        if (btn && btn.isConnected) {
+          btn.textContent = '✓ 복사 완료';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            if (!btn.isConnected) return;
+            btn.textContent = '복사';
+            btn.classList.remove('copied');
+          }, 1400);
+        }
+      } catch (err) {
+        console.error(err);
+        toast('복사 실패 · 저장 기능을 이용해 주십시오');
+      }
+    }
+
     async function saveEach() {
       computeOutNames();
       const done = state.items.filter((it) => it.status === 'done');
@@ -2087,6 +2121,12 @@
       if (save) {
         const it = state.items.find((x) => x.id === Number(save.dataset.save));
         if (it && it.blob) downloadBlob(it.blob, it.outName);
+        return;
+      }
+      const copy = e.target.closest('[data-copy]');
+      if (copy) {
+        const it = state.items.find((x) => x.id === Number(copy.dataset.copy));
+        if (it && it.blob) copyImage(it.blob, copy);
       }
     });
 
