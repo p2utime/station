@@ -755,7 +755,7 @@ font-size:12.5px;font-weight:700;letter-spacing:-.03em;opacity:0;pointer-events:
     if (ok) {
       btn.classList.add('ok'); label.textContent = '복사됨';
       setTimeout(() => { btn.classList.remove('ok'); label.textContent = 'worker.js 복사'; }, 1800);
-      toast('Cloudflare Edit code 화면에 전체 덮어쓰기 후 Deploy');
+      toast('Cloudflare Edit code 화면에 덮어쓴 뒤 Deploy를 눌러 주세요.');
     } else toast('복사하지 못했습니다. 파일로 받기를 사용합니다.');
   });
 
