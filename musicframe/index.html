@@ -1426,12 +1426,13 @@ function setArt(src){
   if(typeof renderJkCrop==='function') renderJkCrop();
 }
 /* 커버에서 보이는 정사각형 영역 */
-function jkGeom(){ const sw=JK.src.width, sh=JK.src.height, s=Math.min(sw,sh)/JK.zoom; return {sw,sh,vw:s,vh:s,sx:(sw-s)*JK.fx,sy:(sh-s)*JK.fy}; }
+function jkGeom(){ const sw=JK.src.width, sh=JK.src.height, s=(JK.alpha?Math.max(sw,sh):Math.min(sw,sh))/JK.zoom; return {sw,sh,vw:s,vh:s,sx:(sw-s)*JK.fx,sy:(sh-s)*JK.fy}; }
 function bakeJacket(final){
   if(!JK) return;
   const G=jkGeom(), cc=JK.cv, g=cc.getContext('2d'), n=cc.width;
   g.imageSmoothingQuality='high'; g.clearRect(0,0,n,n);
-  g.drawImage(JK.src,G.sx,G.sy,G.vw,G.vh,0,0,n,n);
+  /* 배경 없는 PNG는 정사각으로 자르지 않고 통째로 넣음 (남는 곳은 투명) */
+  const k=n/G.vw; g.drawImage(JK.src,-G.sx*k,-G.sy*k,G.sw*k,G.sh*k);
   art=cc;
   if(final){ pal=extractPalette(cc); blurBg=buildBlur(cc); themeDirty=true; }
 }
@@ -1440,10 +1441,11 @@ function extractPalette(src){
   const n=56, cc=mk(n,n), g=cc.getContext('2d',{willReadFrequently:true});
   g.drawImage(src,0,0,n,n); const d=g.getImageData(0,0,n,n).data;
   const map=new Map(); let L=0, cnt=0;
-  for(let i=0;i<d.length;i+=4){ const r=d[i],gg=d[i+1],b=d[i+2];
+  for(let i=0;i<d.length;i+=4){ if(d[i+3]<24) continue; const r=d[i],gg=d[i+1],b=d[i+2];
     L+=(0.2126*r+0.7152*gg+0.0722*b)/255; cnt++;
     const k=(r>>4)<<8|(gg>>4)<<4|(b>>4); let e=map.get(k); if(!e){ e={r:0,g:0,b:0,n:0}; map.set(k,e); }
     e.r+=r; e.g+=gg; e.b+=b; e.n++; }
+  if(!cnt){ const e={h:0,s:0,l:0.5,n:1}; return {dominant:e,vibrant:e,secondary:e,avgL:0.5,mono:true}; }
   const list=[...map.values()].map(e=>{ const h=rgb2hsl(e.r/e.n,e.g/e.n,e.b/e.n); return {h:h[0],s:h[1],l:h[2],n:e.n/cnt}; }).sort((a,b)=>b.n-a.n);
   const dominant=list[0];
   let vib=null, best=-1;
