@@ -281,6 +281,10 @@
     .fmt-toolbar-standalone { position: relative; }
     /* ▾ 버튼 자리 확보: 이 도구줄 버튼 좌우 여백만 살짝 줄임 (인용·검열 줄바꿈 방지) */
     .fmt-toolbar-standalone .fmt-btn { padding-left: 5px; padding-right: 5px; }
+    /* 인용·검열·코멘트 아이콘: 글자 버튼과 같은 폭, 앞에 얇은 구분선 */
+    .fmt-toolbar-standalone .fmt-icon-btn { padding-left: 3px; padding-right: 3px; min-width: 20px; }
+    .fmt-toolbar-standalone .fmt-icon-btn svg { display: block; }
+    .fmt-toolbar-standalone .fmt-sep { width: 1px; height: 14px; background: rgba(14, 15, 18, 0.12); align-self: center; flex-shrink: 0; margin: 0 1px; }
     .cp-open {
       width: 17px;
       height: 20px;
@@ -1529,6 +1533,194 @@
     }
 
     /* 커스텀 복원 모달 스타일 & 둥실둥실 주사기 */
+    /* ===== 단어 대치 ===== */
+    .label-head-btns { display: inline-flex; gap: 5px; align-items: center; }
+    .label-head-btns .btn-clear-text { display: inline-flex; align-items: center; gap: 4px; }
+    .label-head-btns .btn-clear-text svg { flex-shrink: 0; }
+    #wr-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 15, 18, 0.35);
+      z-index: 999998;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: modalFadeIn 0.2s ease-out;
+    }
+    #wr-modal.show { display: flex; }
+    .wr-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: calc(100vh - 40px);
+      box-sizing: border-box;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-radius: 26px;
+      background: linear-gradient(170deg, #ffffff 55%, #f2f9fe);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(14, 15, 18, 0.08), 0 40px 80px -40px rgba(14, 15, 18, 0.55);
+      color: var(--rx-k);
+      letter-spacing: -0.03em;
+      animation: cardPopUp 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      overflow: hidden;
+    }
+    .wr-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .wr-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .wr-key {
+      display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 11px 0 9px;
+      border-radius: 999px; background: var(--rx-k); color: #fff; font-size: 11px; font-weight: 800;
+      letter-spacing: 0; white-space: nowrap; flex-shrink: 0;
+    }
+    .wr-key i, .wr-btn.go i { width: 7px; height: 7px; border-radius: 50%; background: var(--rx-p); flex-shrink: 0; }
+    .wr-title { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: -0.05em; }
+    .wr-x {
+      width: 36px; height: 36px; flex-shrink: 0; border: 0; border-radius: 999px; background: transparent;
+      color: var(--rx-sub); display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .wr-x:hover { background: rgba(14, 15, 18, 0.05); color: var(--rx-k); }
+
+    .wr-pairs { display: flex; flex-direction: column; gap: 8px; }
+    .wr-pair { display: flex; align-items: center; gap: 8px; }
+    .wr-pair input {
+      flex: 1; min-width: 0; height: 42px; border-radius: 13px !important; border: 0 !important;
+      box-shadow: inset 0 0 0 1px rgba(14, 15, 18, 0.12); padding: 0 14px !important; font: inherit; font-size: 14px;
+      font-weight: 800; letter-spacing: -0.03em; color: var(--rx-k); background: #fff;
+    }
+    .wr-pair input::placeholder { color: #a3afba; font-weight: 600; }
+    .wr-pair input:focus { outline: 0; box-shadow: inset 0 0 0 1.5px var(--rx-p), 0 0 0 4px rgba(47, 164, 222, 0.12); }
+    .wr-arrow { color: var(--rx-p); flex-shrink: 0; display: flex; }
+    @media (max-width: 768px) { #wr-censor { padding: 0 12px; } }
+    .wr-del {
+      width: 30px; height: 30px; border-radius: 50%; border: 0; background: transparent; color: var(--rx-sub);
+      cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .wr-del:hover { background: rgba(14, 15, 18, 0.05); color: #e11d48; }
+
+    .wr-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .wr-tools-left { display: inline-flex; gap: 10px; align-items: center; }
+    .wr-sets { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .wr-sets-label { font-size: 11px; font-weight: 800; color: var(--rx-sub); margin-right: 2px; }
+    .wr-set {
+      display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 11px; border: 0; border-radius: 999px;
+      background: #fff; box-shadow: inset 0 0 0 1px rgba(14, 15, 18, 0.12); color: var(--rx-k);
+      font: inherit; font-size: 12px; font-weight: 800; letter-spacing: -0.03em; cursor: pointer; max-width: 200px;
+    }
+    .wr-set:hover { box-shadow: inset 0 0 0 1.5px rgba(47, 164, 222, 0.5); }
+    .wr-set.on { background: var(--rx-k); color: #fff; box-shadow: none; }
+    .wr-set-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wr-set-x { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; color: var(--rx-sub); flex-shrink: 0; }
+    .wr-set-x:hover { background: rgba(225, 29, 72, 0.12); color: #e11d48; }
+    .wr-set.on .wr-set-x { color: rgba(255, 255, 255, 0.6); }
+    .wr-set.confirm { background: #e11d48; color: #fff; box-shadow: none; }
+    .wr-set.confirm .wr-set-x { color: #fff; }
+    .wr-set-save { height: 28px; padding: 0 11px; border: 0; border-radius: 999px; background: rgba(47, 164, 222, 0.1); color: #1C5F86; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .wr-set-save:hover { background: rgba(47, 164, 222, 0.18); }
+    .wr-set-form { display: inline-flex; align-items: center; gap: 4px; }
+    .wr-set-form input {
+      height: 28px; width: 150px; border-radius: 999px !important; border: 0 !important; padding: 0 12px !important;
+      box-shadow: inset 0 0 0 1.5px var(--rx-p); font: inherit; font-size: 12px; font-weight: 700; color: var(--rx-k); background: #fff;
+    }
+    .wr-set-form input:focus { outline: 0; }
+    .wr-set-form button { height: 28px; padding: 0 10px; border: 0; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .wr-set-form .ok { background: var(--rx-k); color: #fff; }
+    .wr-set-form .no { background: transparent; color: var(--rx-sub); }
+    .wr-arrow { border: 0; background: transparent; padding: 4px; border-radius: 8px; cursor: pointer; }
+    .wr-arrow:hover { background: rgba(47, 164, 222, 0.12); }
+    .wr-btn.ghost svg { flex-shrink: 0; }
+    .wr-add { border: 0; background: none; color: #1C5F86; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; padding: 4px 2px; }
+    .wr-add:hover { color: var(--rx-p); }
+    .wr-switches { display: inline-flex; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+    .wr-opt { position: relative; display: inline-flex; align-items: center; gap: 5px; }
+    .wr-help {
+      width: 17px; height: 17px; border-radius: 50%; border: 0; padding: 0; flex-shrink: 0;
+      background: rgba(14, 15, 18, 0.07); color: var(--rx-sub); font: inherit; font-size: 10.5px; font-weight: 900;
+      line-height: 17px; text-align: center; cursor: pointer; transition: background 0.15s, color 0.15s;
+    }
+    .wr-help:hover, .wr-help.on { background: var(--rx-k); color: #fff; }
+    .wr-tip {
+      display: none; position: fixed; left: 0; top: 0; z-index: 999999;
+      width: 250px; max-width: calc(100vw - 48px); box-sizing: border-box; padding: 11px 13px;
+      border-radius: 13px; background: var(--rx-k); color: #fff; font-size: 12px; font-weight: 600;
+      line-height: 1.55; letter-spacing: -0.02em; text-align: left; word-break: keep-all;
+      box-shadow: 0 14px 28px -14px rgba(14, 15, 18, 0.7);
+    }
+    .wr-tip::after {
+      content: ""; position: absolute; left: var(--ax, 50%); top: 100%; margin-left: -6px;
+      border: 6px solid transparent; border-top-color: var(--rx-k);
+    }
+    .wr-tip.below::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--rx-k); }
+    .wr-tip.show { display: block; animation: modalFadeIn 0.15s ease-out; }
+    .wr-tip-ex { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.72); font-weight: 600; }
+    .wr-tip-ex b { color: var(--rx-p); font-weight: 900; }
+    .wr-switch { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: #4B5563; cursor: pointer; user-select: none; }
+    .wr-switch i { width: 30px; height: 18px; border-radius: 999px; background: #d5dbe1; position: relative; flex-shrink: 0; transition: background 0.15s; }
+    .wr-switch i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 0.15s; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+    .wr-switch.on { color: var(--rx-k); }
+    .wr-switch.on i { background: var(--rx-p); }
+    .wr-switch.on i::after { transform: translateX(12px); }
+
+    .wr-listhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 2px; }
+    .wr-sum { display: flex; gap: 6px; font-size: 12px; font-weight: 800; flex-wrap: wrap; }
+    .wr-sum span { padding: 4px 10px; border-radius: 999px; background: rgba(14, 15, 18, 0.05); color: #4B5563; }
+    .wr-sum .on { background: rgba(47, 164, 222, 0.12); color: #1C5F86; }
+    .wr-sum .off { background: rgba(225, 29, 72, 0.08); color: #b4234a; }
+    .wr-selall { font-size: 11.5px; color: var(--rx-sub); white-space: nowrap; }
+    .wr-all { border: 0; background: none; color: var(--rx-sub); font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 2px; }
+    .wr-all:hover { color: var(--rx-k); }
+
+    .wr-list { flex: 1; min-height: 90px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 2px; margin: -2px; }
+    .wr-empty { font-size: 12.5px; font-weight: 600; color: var(--rx-sub); text-align: center; padding: 26px 8px; line-height: 1.6; border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(14, 15, 18, 0.06); background: rgba(255, 255, 255, 0.6); }
+    .wr-row {
+      display: flex; align-items: flex-start; gap: 11px; padding: 11px 13px; border-radius: 15px; background: #fff;
+      box-shadow: inset 0 0 0 1px rgba(14, 15, 18, 0.07); cursor: pointer; transition: opacity 0.15s, box-shadow 0.15s;
+    }
+    .wr-row:hover { box-shadow: inset 0 0 0 1.5px rgba(47, 164, 222, 0.45); }
+    .wr-row.off { opacity: 0.5; background: rgba(255, 255, 255, 0.5); }
+    .wr-cb { width: 18px; height: 18px; border-radius: 6px; flex-shrink: 0; margin-top: 1px; display: grid; place-items: center; background: var(--rx-k); color: #fff; font-size: 11px; }
+    .wr-row.off .wr-cb { background: #fff; box-shadow: inset 0 0 0 1.5px #c9d3dc; color: transparent; }
+    .wr-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; flex-wrap: wrap; }
+    .wr-loc { font-size: 10.5px; font-weight: 800; color: var(--rx-sub); letter-spacing: 0; }
+    .wr-chip { font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: rgba(14, 15, 18, 0.05); color: #4B5563; }
+    .wr-chip.josa { background: rgba(47, 164, 222, 0.12); color: #1C5F86; }
+    .wr-tag { font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: rgba(225, 29, 72, 0.08); color: #b4234a; }
+    .wr-snip { font-size: 13.5px; font-weight: 500; color: #33434f; line-height: 1.55; word-break: break-all; }
+    .wr-m { background: rgba(47, 164, 222, 0.18); color: #1C5F86; border-radius: 4px; padding: 0 2px; font-weight: 800; }
+    .wr-row.off .wr-m { background: rgba(225, 29, 72, 0.1); color: #b4234a; }
+
+    .wr-notice {
+      display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px;
+      background: rgba(47, 164, 222, 0.08); box-shadow: inset 0 0 0 1px rgba(47, 164, 222, 0.22);
+      font-size: 12px; font-weight: 600; color: #1C5F86;
+    }
+    .wr-notice svg { flex-shrink: 0; }
+    .wr-notice b { font-weight: 800; }
+    .wr-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px dashed rgba(14, 15, 18, 0.12); }
+    .wr-hint { font-size: 12px; font-weight: 600; color: var(--rx-sub); }
+    .wr-hint b { color: var(--rx-k); font-weight: 800; }
+    .wr-btns { display: flex; gap: 8px; flex-shrink: 0; }
+    .wr-btn {
+      height: 44px; padding: 0 22px; border: 0; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 800;
+      letter-spacing: -0.03em; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      white-space: nowrap; transition: background 0.15s ease, color 0.15s ease;
+    }
+    .wr-btn.ghost { background: #fff; color: var(--rx-k); box-shadow: inset 0 0 0 1px rgba(14, 15, 18, 0.14); }
+    .wr-btn.ghost:hover { background: #F8FAFC; }
+    .wr-btn.go { background: var(--rx-k); color: #fff; box-shadow: 0 10px 20px -12px rgba(14, 15, 18, 0.7); }
+    .wr-btn.go i { box-shadow: 0 0 8px var(--rx-p); }
+    .wr-btn.go:hover { background: var(--rx-p); }
+    .wr-btn.go:hover i { background: #fff; box-shadow: 0 0 8px #fff; }
+    .wr-btn.go.zero, .wr-btn.ghost.zero { opacity: 0.45; }
+
+    @media (max-width: 768px) {
+      #wr-modal { align-items: flex-end; padding: 0; background: rgba(14, 15, 18, 0.4); }
+      .wr-card { max-width: none; max-height: 90vh; border-radius: 26px 26px 0 0; padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); }
+      .wr-hint { display: none; }
+      .wr-btns { flex: 1; }
+      .wr-btn { flex: 1; height: 50px; font-size: 14px; }
+    }
+
     #restore-modal {
       display: none;
       position: fixed;
@@ -3324,7 +3516,10 @@
       <div class="field-group text-editor-group">
         <div class="label-header-row">
           <span class="label-sub" id="text-field-label">본문 내용</span>
-          <button type="button" class="btn-clear-text" id="btn-clear-text" title="본문 전체 지우기">삭제</button>
+          <span class="label-head-btns">
+            <button type="button" class="btn-clear-text" id="btn-word-replace" title="단어 대치 — 본문의 단어를 찾아 한 번에 바꾸기 (Ctrl+H)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4"/><path d="M20 16H5M9 12l-4 4 4 4"/></svg>단어 대치</button>
+            <button type="button" class="btn-clear-text" id="btn-clear-text" title="본문 전체 지우기"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/></svg>삭제</button>
+          </span>
         </div>
         
         <div class="fmt-toolbar-standalone">
@@ -3352,8 +3547,10 @@
           </div>
           <button type="button" class="cp-open" id="fmt-color-pop" title="형광펜 · 글자색 설정 (HEX · 진하기)"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
 
-          <button class="fmt-btn" id="fmt-quote" title="인용구 추가/제거" style="font-size: 11.5px;">❝ 인용</button>
-          <button class="fmt-btn" id="fmt-blur" title="검열 — 글자를 흐리게 (Ctrl+Shift+E)" style="font-size: 11.5px;">▒ 검열</button>
+          <span class="fmt-sep" aria-hidden="true"></span>
+          <button class="fmt-btn fmt-icon-btn" id="fmt-quote" title="인용 — 인용구 추가/제거" aria-label="인용"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.7-1.3 4.3-4 5"/><path d="M19 11h-4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.7-1.3 4.3-4 5"/></svg></button>
+          <button class="fmt-btn fmt-icon-btn" id="fmt-blur" title="검열 — 글자를 흐리게 (Ctrl+Shift+E)" aria-label="검열"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M7.5 18 15 6.2" stroke-width="1.5"/><path d="M12.5 18 18.8 8" stroke-width="1.5"/><path d="M3.8 13.6 8.6 6" stroke-width="1.5"/></svg></button>
+          <button class="fmt-btn fmt-icon-btn" id="fmt-comment" title="코멘트 — 드래그한 글 아래에 코멘트 달기 (Ctrl+Alt+M)" aria-label="코멘트"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4.5 3.6V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><line x1="7.5" y1="9" x2="16.5" y2="9"/><line x1="7.5" y1="12.5" x2="13" y2="12.5"/></svg></button>
 
 
           <!-- 형광펜 설정 팝업 -->
@@ -3412,7 +3609,8 @@
         <div class="chat-guide-tip" id="normal-syntax-guide">
           <details class="guide-fold">
           <summary>💡 도움말</summary>
-          ✦ <b>#</b> 제목 / <b>##</b> 부제목 / <b>###</b> 소제목 / <b>[사진1]</b> 본문 사진<br>
+          ✦ <b>#</b> 제목 / <b>##</b> 부제목 / <b>###</b> 소제목 / <b>-#</b> 작은 글씨 / <b>[사진1]</b> 본문 사진<br>
+          ✦ <b>((구절|코멘트))</b>: 구절 아래에 작은 코멘트 (드래그 후 말풍선 버튼 · Ctrl+Alt+M) / <b>((구절|#색:코멘트))</b>: 코멘트 색 지정<br>
           ✦ <b>[1]~[6]</b>: 말풍선 삽입 / <b>[-]</b>: 번역 / <b>[1] [사진1]</b>: 사진 말풍선<br>
           ✦ <b>---</b> 구분선 / <b>-- 내용 --</b> 가운데 글이 들어간 구분선<br>
           <span style="font-size: 11px; opacity: 0.85;">*말풍선은 <b>채팅 모드</b>에서 지정한 테마와 프로필 설정이 적용됩니다.</span>
@@ -3720,6 +3918,13 @@
         <div class="toggle-row" id="tog-novel-justify">
           <div class="sw-track"></div>
           <span class="toggle-label">텍스트 양쪽 정렬</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="toggle-row on" id="tog-show-comments" title="끄면 ((구절|코멘트))의 코멘트와 밑줄을 이미지에서만 빼고, 구절은 그대로 둡니다">
+          <div class="sw-track"></div>
+          <span class="toggle-label">코멘트 보이기</span>
         </div>
       </div>
 
@@ -4062,6 +4267,56 @@
   </div>
 
   <!-- [기존 원본 주사기 SVG 100% 보존] 복원 모달 -->
+  <!-- 단어 대치 -->
+  <div id="wr-modal" aria-hidden="true">
+    <div class="wr-card" role="dialog" aria-modal="true" aria-label="단어 대치">
+      <div class="wr-head">
+        <div class="wr-head-left">
+          <span class="wr-key"><i></i>Ctrl + H</span>
+          <h2 class="wr-title">단어 대치</h2>
+        </div>
+        <button type="button" class="wr-x" id="wr-close" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+      <div class="wr-sets" id="wr-sets"></div>
+      <div class="wr-pairs" id="wr-pairs"></div>
+      <div class="wr-tools">
+        <span class="wr-tools-left">
+          <button type="button" class="wr-add" id="wr-add">+ 단어 추가</button>
+          <button type="button" class="wr-add" id="wr-flip" title="모든 쌍의 찾을 단어와 바꿀 단어를 서로 바꿉니다">⇄ 전체 뒤집기</button>
+        </span>
+        <span class="wr-switches">
+          <span class="wr-opt">
+            <span class="wr-switch on" id="wr-josa">조사 자동 맞춤<i></i></span>
+            <button type="button" class="wr-help" data-tip="wr-tip-josa" aria-label="조사 자동 맞춤 설명">?</button>
+            <span class="wr-tip" id="wr-tip-josa" role="tooltip">바뀐 이름의 받침에 맞춰 뒤에 붙은 조사도 같이 바꿉니다.<span class="wr-tip-ex">퓨어<b>가</b> 다가왔다 → 백현<b>이</b> 다가왔다<br>유시<b>는</b> 당황했다 → 유연<b>은</b> 당황했다</span><span class="wr-tip-ex">끄면 이름만 바뀝니다. (백현<b>가</b> 다가왔다)</span></span>
+          </span>
+          <span class="wr-opt">
+            <span class="wr-switch" id="wr-auto">다른 단어 일부 제외<i></i></span>
+            <button type="button" class="wr-help" data-tip="wr-tip-auto" aria-label="다른 단어 일부 제외 설명">?</button>
+            <span class="wr-tip" id="wr-tip-auto" role="tooltip">찾은 단어가 다른 단어 안에 들어 있으면 처음부터 체크를 뺍니다.<span class="wr-tip-ex">유시 → 유연일 때<br>자<b>유시</b>간 → 의심 단어로 판단해 그대로</span><span class="wr-tip-ex">자동 판단이라 틀릴 수 있으니 목록을 한 번 확인해 주세요.</span></span>
+          </span>
+        </span>
+      </div>
+      <div class="wr-listhead">
+        <div class="wr-sum" id="wr-sum"></div>
+        <span class="wr-selall"><button type="button" class="wr-all" id="wr-all-on">전체 선택</button> · <button type="button" class="wr-all" id="wr-all-off">전체 해제</button></span>
+      </div>
+      <div class="wr-list" id="wr-list"></div>
+      <div class="wr-notice">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg>
+        <span>체크된 곳만 바뀝니다. 바꾼 뒤에도 <b>Ctrl+Z</b>로 되돌릴 수 있습니다.</span>
+      </div>
+      <div class="wr-foot">
+        <span class="wr-hint"><b>Enter</b> 바꾸기 · <b>Esc</b> 닫기</span>
+        <span class="wr-btns">
+          <button type="button" class="wr-btn ghost" id="wr-cancel">취소</button>
+          <button type="button" class="wr-btn ghost" id="wr-censor" title="바꾸는 대신, 체크된 곳의 찾을 단어를 ||검열||로 감쌉니다"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M7.5 18 15 6.2" stroke-width="1.5"/><path d="M12.5 18 18.8 8" stroke-width="1.5"/><path d="M3.8 13.6 8.6 6" stroke-width="1.5"/></svg>검열로 가리기</button>
+          <button type="button" class="wr-btn go" id="wr-go"><i></i><span id="wr-go-text">바꾸기</span></button>
+        </span>
+      </div>
+    </div>
+  </div>
+
   <div id="restore-modal">
     <div class="restore-card">
       <div class="modal-syringe-wrap">
@@ -4492,6 +4747,7 @@
       columns: 1,          // 본문 단 나누기 (1 / 2)
       novelIndent: false,  // 2단: 첫 줄 들여쓰기
       novelJustify: false, // 2단: 양쪽 정렬
+      hideComments: false, // ((구절|코멘트)) 코멘트 숨기기 (글은 그대로 두고 이미지에서만 뺌)
       lineHeightMult: 1.75,
       padding: 90,
       frameStyle: 'line',
@@ -4799,6 +5055,7 @@
         syncFontUI();
         syncGroup('valign-group', 'valign', state.vAlign || 'middle');
         syncColumnUI();
+        syncCommentUI();
         
         // 카드 비율 상태 복원 (메인 + 추가 비율 통합 동기화)
         document.querySelectorAll('#ratio-group button:not(#btn-ratio-expand), #ratio-extra-group button, #btn-ratio-auto').forEach(b => {
@@ -5155,6 +5412,9 @@
           if (run.underline) { ctx.moveTo(curX, cy + fs * 0.52); ctx.lineTo(curX + run.width, cy + fs * 0.52); }
           ctx.stroke();
         }
+        if (NOTE_COLLECT && run.commentId) {
+          NOTE_COLLECT.push({ id: run.commentId, text: run.comment, color: run.commentColor, x0: curX, x1: curX + run.width, y: cy, fs, gap: /^\u200A+$/.test(run.text), colL: NOTE_BOUNDS ? NOTE_BOUNDS[0] : undefined, colR: NOTE_BOUNDS ? NOTE_BOUNDS[1] : undefined });
+        }
         curX += run.width;
       });
     }
@@ -5238,10 +5498,10 @@
         imgW = sz.w; imgH = sz.h; textH = imgH;
       } else {
         lines = tokenizeRunsToLines(text, fs, state.font, state.letterSpacing, textMaxW);
-        textH = textBlockHeight(lines.length, fs, step);
+        textH = textBlockHeight(lines.length, fs, step) + applyNoteExtra(lines, fs, step);
         if (trans !== null && trans !== undefined) {
           transLines = tokenizeRunsToLines(trans, transFs, state.font, state.letterSpacing, textMaxW);
-          textH += transGap + textBlockHeight(transLines.length, transFs, transStep);
+          textH += transGap + textBlockHeight(transLines.length, transFs, transStep) + applyNoteExtra(transLines, transFs, transStep);
         }
       }
 
@@ -5329,17 +5589,21 @@
         drawChatImageBubble(b.chatImage, isRight ? tx1 - b.imgW : tx0, cy, b.imgW, b.imgH, true, 0);
       } else {
         cy += fs / 2;
+        notesBegin(tx0, tx1);
         b.lines.forEach(l => {
+          if (!NOTE_BELOW) cy += (l.noteExtra || 0);
           drawRunsLine(l.runs, isRight ? tx1 - l.width : tx0, cy, fs, P.ink, 1);
-          cy += b.step;
+          cy += b.step + (NOTE_BELOW ? (l.noteExtra || 0) : 0);
         });
         if (b.transLines.length) {
           cy = cy - b.step + fs / 2 + b.transGap + b.transFs / 2;
           b.transLines.forEach(l => {
+            if (!NOTE_BELOW) cy += (l.noteExtra || 0);
             drawRunsLine(l.runs, isRight ? tx1 - l.width : tx0, cy, b.transFs, P.ink, 0.62);
-            cy += b.transStep;
+            cy += b.transStep + (NOTE_BELOW ? (l.noteExtra || 0) : 0);
           });
         }
+        notesEnd();
       }
 
       // 마지막 대사: NEXT ▼
@@ -5519,13 +5783,13 @@
         h = Math.max(step, imgH);
       } else {
         lines = tokenizeRunsToLines(text, fs, state.font, state.letterSpacing, textMaxW);
-        h = lines.length * step;
+        h = lines.length * step + applyNoteExtra(lines, fs, step);
         if (trans !== null && trans !== undefined) {
           transLines = tokenizeRunsToLines(trans, transFs, state.font, state.letterSpacing, textMaxW);
-          h += transGap + transLines.length * transStep;
+          h += transGap + transLines.length * transStep + applyNoteExtra(transLines, transFs, transStep);
         }
       }
-      return { kind: 'script', prof, pIdx, fs, nameColW, colGap, step, lines, transLines, transFs, transStep, transGap, chatImage, imgW, imgH, h };
+      return { kind: 'script', prof, pIdx, fs, nameColW, colGap, step, textMaxW, lines, transLines, transFs, transStep, transGap, chatImage, imgW, imgH, h };
     }
 
     function drawScriptMsg(b, x, y) {
@@ -5555,11 +5819,21 @@
         drawChatImageBubble(b.chatImage, tx, y + (b.step - fs) / 2, b.imgW, b.imgH, false, Math.max(4, fs * 0.25));
       } else {
         let cy = y + b.step / 2;
-        b.lines.forEach(l => { drawRunsLine(l.runs, tx, cy, fs, P.ink, 1); cy += b.step; });
+        notesBegin(tx, tx + (b.textMaxW || 99999));
+        b.lines.forEach(l => {
+          if (!NOTE_BELOW) cy += (l.noteExtra || 0);
+          drawRunsLine(l.runs, tx, cy, fs, P.ink, 1);
+          cy += b.step + (NOTE_BELOW ? (l.noteExtra || 0) : 0);
+        });
         if (b.transLines.length) {
           cy = cy - b.step / 2 + b.transGap + b.transStep / 2;
-          b.transLines.forEach(l => { drawRunsLine(l.runs, tx, cy, b.transFs, P.ink, 0.6); cy += b.transStep; });
+          b.transLines.forEach(l => {
+            if (!NOTE_BELOW) cy += (l.noteExtra || 0);
+            drawRunsLine(l.runs, tx, cy, b.transFs, P.ink, 0.6);
+            cy += b.transStep + (NOTE_BELOW ? (l.noteExtra || 0) : 0);
+          });
         }
+        notesEnd();
       }
       ctx.restore();
     }
@@ -5615,10 +5889,10 @@
 
     // 중첩 재귀 마크다운 파서 (형광펜 + 밑줄 동시 중첩 완벽 지원)
     // 중첩 재귀 마크다운 파서 (그룹 인덱스 밀림 문제 완전 해결)
-    function parseFormattedText(text, currentStyle = { bold: false, italic: false, underline: false, strike: false, mark: false, markColor: null, textColor: null, blur: false }) {
+    function parseFormattedText(text, currentStyle = { bold: false, italic: false, underline: false, strike: false, mark: false, markColor: null, textColor: null, blur: false, comment: null, commentId: null }) {
       if (!text) return [];
       const tokens = [];
-      const pattern = /\|\|([\s\S]+?)\|\||\{\{(?:(#[0-9A-Fa-f]{3,6}):)?([\s\S]*?)\}\}|==(?:(#[0-9A-Fa-f]{3,6}):)?([\s\S]*?)==|__([\s\S]*?)__|(\*\*\*[\s\S]*?\*\*\*|\*\*[\s\S]*?\*\*|\*[\s\S]*?\*|~~[\s\S]*?~~)/g;
+      const pattern = /\|\|([\s\S]+?)\|\||\{\{(?:(#[0-9A-Fa-f]{3,6}):)?([\s\S]*?)\}\}|==(?:(#[0-9A-Fa-f]{3,6}):)?([\s\S]*?)==|__([\s\S]*?)__|(\*\*\*[\s\S]*?\*\*\*|\*\*[\s\S]*?\*\*|\*[\s\S]*?\*|~~[\s\S]*?~~)|\(\(([\s\S]+?)\)\)/g;
       
       let lastIndex = 0;
       let match;
@@ -5653,6 +5927,38 @@
           tokens.push(...parseFormattedText(full.slice(1, -1), { ...currentStyle, italic: true }));
         } else if (full.startsWith('~~')) {
           tokens.push(...parseFormattedText(full.slice(2, -2), { ...currentStyle, strike: true }));
+        } else if (full.startsWith('((')) {
+          {
+            const inner = full.slice(2, -2);
+            const cid = 'cm' + match.index;
+            let bar = -1;
+            for (let k = 0; k < inner.length; k++) {
+              if (inner[k] === '|' && inner[k + 1] === '|') { k++; continue; } // || 검열 기호는 건너뜀
+              if (inner[k] === '|') { bar = k; break; }
+            }
+            // 코멘트 앞에 #색: 을 붙이면 그 코멘트만 색 지정 (없으면 글자색 1)
+            const splitNoteColor = (t) => {
+              const m = t.match(/^(#[0-9A-Fa-f]{6}|#[0-9A-Fa-f]{3})\s*:\s*([\s\S]*)$/);
+              return m ? { note: m[2].trim(), color: m[1] } : { note: t, color: null };
+            };
+            if (state.hideComments) {
+              // 코멘트 숨김: 구절만 평범한 글로 남김 (구절 없는 코멘트는 아예 안 그림)
+              if (bar >= 0) tokens.push(...parseFormattedText(inner.slice(0, bar), currentStyle));
+            } else if (bar >= 0) {
+              const rawPhrase = inner.slice(0, bar);
+              const { note, color: commentColor } = splitNoteColor(inner.slice(bar + 1).trim());
+              const lead = rawPhrase.match(/^\s*/)[0];
+              const trail = rawPhrase.match(/\s*$/)[0];
+              const phrase = rawPhrase.trim();
+              if (lead) tokens.push({ text: lead, ...currentStyle });
+              if (phrase) tokens.push(...parseFormattedText(phrase, { ...currentStyle, comment: note, commentId: cid, commentColor }));
+              else tokens.push({ text: '\u200A', ...currentStyle, comment: note, commentId: cid, commentColor });
+              if (trail && phrase) tokens.push({ text: trail, ...currentStyle });
+            } else {
+              const { note, color: commentColor } = splitNoteColor(inner.trim());
+              tokens.push({ text: '\u200A', ...currentStyle, comment: note, commentId: cid, commentColor });
+            }
+          }
         }
 
         lastIndex = pattern.lastIndex;
@@ -5711,6 +6017,7 @@
               curLineRuns[curLineRuns.length - 1].mark === tok.mark &&
               curLineRuns[curLineRuns.length - 1].markColor === tok.markColor &&
               curLineRuns[curLineRuns.length - 1].textColor === tok.textColor &&
+              curLineRuns[curLineRuns.length - 1].commentId === tok.commentId &&
               curLineRuns[curLineRuns.length - 1].blur === tok.blur) {
             curLineRuns[curLineRuns.length - 1].text += ch;
             curLineRuns[curLineRuns.length - 1].width += chW;
@@ -5725,6 +6032,9 @@
               markColor: tok.markColor,
               textColor: tok.textColor,
               blur: !!tok.blur,
+              comment: tok.comment || null,
+              commentId: tok.commentId || null,
+              commentColor: tok.commentColor || null,
               width: chW,
               fontStr
             });
@@ -5819,6 +6129,7 @@
               curLineRuns[curLineRuns.length - 1].mark === tok.mark &&
               curLineRuns[curLineRuns.length - 1].markColor === tok.markColor &&
               curLineRuns[curLineRuns.length - 1].textColor === tok.textColor &&
+              curLineRuns[curLineRuns.length - 1].commentId === tok.commentId &&
               curLineRuns[curLineRuns.length - 1].blur === tok.blur) {
             curLineRuns[curLineRuns.length - 1].text += ch;
             curLineRuns[curLineRuns.length - 1].width += chW;
@@ -5833,6 +6144,9 @@
               markColor: tok.markColor,
               textColor: tok.textColor,
               blur: !!tok.blur,
+              comment: tok.comment || null,
+              commentId: tok.commentId || null,
+              commentColor: tok.commentColor || null,
               width: chW,
               fontStr
             });
@@ -6099,7 +6413,10 @@
             transBlockH = transGap + (transLines.length * transFs) + ((transLines.length - 1) * Math.round(transFs * (chatLhMult - 1)));
           }
           
-          const textBlockH = (lines.length * fontSize) + ((lines.length - 1) * lineSpacing) + transBlockH;
+          // ((구절|코멘트)): 코멘트 달린 줄 아래 자리 + 말풍선 폭
+          const noteH = applyNoteExtra(lines, fontSize, fontSize + lineSpacing) + applyNoteExtra(transLines, transFs, transFs + Math.round(transFs * (chatLhMult - 1)));
+          maxLineWidth = Math.max(maxLineWidth, Math.min(effectiveMaxW, Math.max(notesNeedW(lines, fontSize), notesNeedW(transLines, transFs))));
+          const textBlockH = (lines.length * fontSize) + ((lines.length - 1) * lineSpacing) + transBlockH + noteH;
           let bubbleW, bubbleH, blockH;
 
           if (state.chatTheme === 'discord') {
@@ -6842,6 +7159,7 @@
 
         // --- 공통 텍스트 런 그리기 함수 ---
         const drawFormattedRuns = (runs, startX, centerY, currentFs, defaultColor, alpha = 1.0, stripPrefix = null, baseWeight = '400') => {
+          const noteRec = NOTE_COLLECT;
           let curX = startX;
           ctx.textBaseline = 'middle';
           let needStrip = Boolean(stripPrefix);
@@ -6901,6 +7219,10 @@
               ctx.moveTo(curX, underlineY);
               ctx.lineTo(curX + runW, underlineY);
               ctx.stroke();
+            }
+
+            if (noteRec && run.commentId) {
+              noteRec.push({ id: run.commentId, text: run.comment, color: run.commentColor, x0: curX, x1: curX + runW, y: centerY, fs: currentFs, gap: /^\u200A+$/.test(txt), colL: NOTE_BOUNDS ? NOTE_BOUNDS[0] : undefined, colR: NOTE_BOUNDS ? NOTE_BOUNDS[1] : undefined });
             }
 
             curX += runW;
@@ -6994,7 +7316,10 @@
                 transBlockH = transGap + (transLines.length * transFs) + Math.max(0, transLines.length - 1) * transLineSpacing;
               }
 
-              const textBlockH = (lines.length * fs) + Math.max(0, lines.length - 1) * lineSpacing + transBlockH;
+              // ((구절|코멘트)): 코멘트 달린 줄 아래 자리 + 말풍선 폭
+              const noteH = applyNoteExtra(lines, fs, fs + lineSpacing) + applyNoteExtra(transLines, transFs, transFs + transLineSpacing);
+              maxLineW = Math.max(maxLineW, Math.min(textMaxW, Math.max(notesNeedW(lines, fs), notesNeedW(transLines, transFs))));
+              const textBlockH = (lines.length * fs) + Math.max(0, lines.length - 1) * lineSpacing + transBlockH + noteH;
               let bubbleW, bubbleH, blockH;
 
               if (theme === 'discord') {
@@ -7086,6 +7411,21 @@
                 marginTop: mt,
                 height: mt + hLines.length * hLineH + mb
               });
+            } else if (/^-#\s+\S/.test(trimmed)) {
+              // C-2. -# 작은 글씨 (본문보다 작게)
+              const sfs = Math.max(10, Math.round(fs * 0.78));
+              const sLines = tokenizeRunsToLines(trimmed.replace(/^-#\s+/, ''), sfs, state.font, state.letterSpacing, containerW);
+              const sLineH = sfs * state.lineHeightMult;
+              blocks.push({
+                type: 'heading',
+                level: 0,
+                weight: '400',
+                lines: sLines,
+                fs: sfs,
+                lineHeight: sLineH,
+                marginTop: 0,
+                height: sLines.length * sLineH
+              });
             } else if (findChatImage(trimmed)) {
               // D. 줄에 [사진N]만 있으면 본문 폭에 맞춘 사진
               const ci = findChatImage(trimmed);
@@ -7109,7 +7449,7 @@
                 const peekTrimmed = rawLines[i + 1].trim();
                 if (!peekTrimmed) break; // 빈 줄이면 문단 구분
                 if (/^\[[1-6]\]/.test(peekTrimmed)) break; // 다음 줄이 채팅이면 중단
-                if (/^#{1,3}\s+\S/.test(peekTrimmed) || findChatImage(peekTrimmed) || matchDividerLine(peekTrimmed)) break; // 제목 / 본문 사진 / 구분선이면 중단
+                if (/^#{1,3}\s+\S/.test(peekTrimmed) || /^-#\s+\S/.test(peekTrimmed) || findChatImage(peekTrimmed) || matchDividerLine(peekTrimmed)) break; // 제목 / 작은 글씨 / 본문 사진 / 구분선이면 중단
 
                 // ★ 다음 줄이 인용구 <-> 비인용구로 상태가 바뀌면 묶지 않고 분리!
                 const isNextQuote = peekTrimmed.startsWith('>');
@@ -7171,12 +7511,12 @@
 
               // 여러 줄이 엔터로 묶인 지문 전체를 한 번에 서식 파싱 (줄바꿈 서식 유지)
               const paraLines = tokenizeRunsToLines(rawNormal, fs, state.font, state.letterSpacing, maxW);
-              let paraH = paraLines.length * (fs * state.lineHeightMult);
+              let paraH = paraLines.length * (fs * state.lineHeightMult) + applyNoteExtra(paraLines, fs);
 
               let transLines = [];
               if (transContent !== null) {
                 transLines = tokenizeRunsToLines(transContent, transFs, state.font, state.letterSpacing, maxW);
-                const transLineH = transLines.length * (transFs * state.lineHeightMult);
+                const transLineH = transLines.length * (transFs * state.lineHeightMult) + applyNoteExtra(transLines, transFs);
                 paraH += paraTransGap + transLineH;
               }
 
@@ -7197,6 +7537,9 @@
           const totalH = blocks.reduce((acc, b) => acc + b.height, 0);
           return { blocks, totalH };
         }
+
+        // ((구절|코멘트)) 코멘트: 본문 배치는 그대로, 구절 위 줄 간격에 작게 얹음
+        const hasNoteComments = /\(\([\s\S]+?\)\)/.test(state.text);
 
         // --- 오토 스케일링 루프 ---
         let effectiveFontSize = state.fontSize;
@@ -7260,6 +7603,9 @@
 
         // --- 블록별 실제 렌더링 루프 ---
         const lastCustomChat = [...layout.blocks].reverse().find(x => x.type === 'chat' && x.custom);
+
+        // 구절 위 코멘트(윗주) 수집/렌더
+        const noteRecs = [];
         const drawBlock = (b) => {
           if (b.type === 'empty') {
             curRenderY += b.height;
@@ -7269,7 +7615,7 @@
           if (b.type === 'heading') {
             let hy = curRenderY + b.marginTop + b.fs / 2;
             b.lines.forEach(l => {
-              drawFormattedRuns(l.runs, textBox.x, hy, b.fs, state.ink, 1.0, null, '300');
+              drawFormattedRuns(l.runs, textBox.x, hy, b.fs, state.ink, 1.0, null, b.weight || '300');
               hy += b.lineHeight;
             });
             curRenderY += b.height;
@@ -7329,8 +7675,8 @@
               
               const topY = curRenderY - 2;
               
-              const textOnlyHeight = (b.lines.length * b.lineHeight) + 
-                (b.transLines && b.transLines.length > 0 ? (b.transGap + b.transLines.length * (b.transFs * state.lineHeightMult)) : 0);
+              const textOnlyHeight = (b.lines.length * b.lineHeight) + lineExtraSum(b.lines, b.lines.length) +
+                (b.transLines && b.transLines.length > 0 ? (b.transGap + b.transLines.length * (b.transFs * state.lineHeightMult) + lineExtraSum(b.transLines, b.transLines.length)) : 0);
               
               const barHeight = Math.max(0, textOnlyHeight - (b.lineHeight - effectiveFontSize) + 4);
               
@@ -7347,8 +7693,17 @@
             // 1. 원문 지문 렌더링
             let lineY = curRenderY + (effectiveFontSize / 2);
             b.lines.forEach(l => {
-              drawLineRuns(l, startX, lineY, effectiveFontSize, state.ink, 1.0, b.wrapW);
+              if (!NOTE_BELOW) lineY += (l.noteExtra || 0);
+              if (hasNoteComments) {
+                const n0 = noteRecs.length;
+                NOTE_COLLECT = noteRecs;
+                try { drawLineRuns(l, startX, lineY, effectiveFontSize, state.ink, 1.0, b.wrapW); } finally { NOTE_COLLECT = null; }
+                for (let k = n0; k < noteRecs.length; k++) { noteRecs[k].colL = textBox.x; noteRecs[k].colR = textBox.x + textBox.w; }
+              } else {
+                drawLineRuns(l, startX, lineY, effectiveFontSize, state.ink, 1.0, b.wrapW);
+              }
               lineY += b.lineHeight;
+              if (NOTE_BELOW) lineY += (l.noteExtra || 0);
             });
 
             // ★ 추가: 일반 지문용 번역문 렌더링 (82% 폰트, 65% 투명도 적용)
@@ -7357,8 +7712,17 @@
                 ? curRenderY + (b.transFs / 2) // 2단에서 번역이 다음 단으로 이어질 때
                 : lineY - b.lineHeight + (effectiveFontSize / 2) + b.transGap + (b.transFs / 2);
               b.transLines.forEach(tl => {
-                drawLineRuns(tl, startX, transCenterY, b.transFs, state.ink, 0.65, b.wrapW);
+                if (!NOTE_BELOW) transCenterY += (tl.noteExtra || 0);
+                if (hasNoteComments) {
+                  const n0 = noteRecs.length;
+                  NOTE_COLLECT = noteRecs;
+                  try { drawLineRuns(tl, startX, transCenterY, b.transFs, state.ink, 0.65, b.wrapW); } finally { NOTE_COLLECT = null; }
+                  for (let k = n0; k < noteRecs.length; k++) { noteRecs[k].colL = textBox.x; noteRecs[k].colR = textBox.x + textBox.w; }
+                } else {
+                  drawLineRuns(tl, startX, transCenterY, b.transFs, state.ink, 0.65, b.wrapW);
+                }
                 transCenterY += b.transFs * state.lineHeightMult;
+                if (NOTE_BELOW) transCenterY += (tl.noteExtra || 0);
               });
             }
 
@@ -7398,19 +7762,23 @@
               const chatLineStep = effectiveFontSize + b.lineSpacing;
               let lineCenterY = curRenderY + b.nameHeaderH + (effectiveFontSize / 2);
 
+              notesBegin(textLeft, textBox.x + textBox.w);
               b.lines.forEach(l => {
+                if (!NOTE_BELOW) lineCenterY += (l.noteExtra || 0);
                 drawFormattedRuns(l.runs, textLeft, lineCenterY, effectiveFontSize, prof.textColor, 1.0);
-                lineCenterY += chatLineStep;
+                lineCenterY += chatLineStep + (NOTE_BELOW ? (l.noteExtra || 0) : 0);
               });
 
               if (b.transLines && b.transLines.length > 0) {
                 const transLineStep = b.transFs + b.transLineSpacing;
                 let transCenterY = (lineCenterY - chatLineStep) + (effectiveFontSize / 2) + b.transGap + (b.transFs / 2);
                 b.transLines.forEach(tl => {
+                  if (!NOTE_BELOW) transCenterY += (tl.noteExtra || 0);
                   drawFormattedRuns(tl.runs, textLeft, transCenterY, b.transFs, prof.textColor, 0.65);
-                  transCenterY += transLineStep;
+                  transCenterY += transLineStep + (NOTE_BELOW ? (tl.noteExtra || 0) : 0);
                 });
               }
+              notesEnd();
 
               curRenderY += b.height;
 
@@ -7466,19 +7834,23 @@
               const chatLineStep = effectiveFontSize + b.lineSpacing;
               let lineCenterY = by + b.bubblePadY + (effectiveFontSize / 2);
 
+              notesBegin(bx + b.bubblePadX, bx + b.bubbleW - b.bubblePadX);
               b.lines.forEach(l => {
+                if (!NOTE_BELOW) lineCenterY += (l.noteExtra || 0);
                 drawFormattedRuns(l.runs, bx + b.bubblePadX, lineCenterY, effectiveFontSize, prof.textColor, 1.0);
-                lineCenterY += chatLineStep;
+                lineCenterY += chatLineStep + (NOTE_BELOW ? (l.noteExtra || 0) : 0);
               });
 
               if (b.transLines && b.transLines.length > 0) {
                 const transLineStep = b.transFs + b.transLineSpacing;
                 let transCenterY = (lineCenterY - chatLineStep) + (effectiveFontSize / 2) + b.transGap + (b.transFs / 2);
                 b.transLines.forEach(tl => {
+                  if (!NOTE_BELOW) transCenterY += (tl.noteExtra || 0);
                   drawFormattedRuns(tl.runs, bx + b.bubblePadX, transCenterY, b.transFs, prof.textColor, 0.65);
-                  transCenterY += transLineStep;
+                  transCenterY += transLineStep + (NOTE_BELOW ? (tl.noteExtra || 0) : 0);
                 });
               }
+              notesEnd();
 
               curRenderY += b.height;
             }
@@ -7498,6 +7870,8 @@
         } else {
           layout.blocks.forEach(drawBlock);
         }
+
+        if (hasNoteComments && noteRecs.length) drawInlineNotes(noteRecs);
       }
 
       // [채팅 모드]
@@ -7636,6 +8010,7 @@
             const drawRunList = (runsList, startX, startCenterY, currentFs, currentSpacing, textColor, alpha = 1.0) => {
               let lineY = startCenterY;
               runsList.forEach(line => {
+                if (!NOTE_BELOW && line.noteExtra) lineY += line.noteExtra;
                 let curX = startX;
                 line.runs.forEach((run, rIdx) => {
                   ctx.font = run.fontStr;
@@ -7674,10 +8049,14 @@
                     ctx.lineTo(curX + run.width, underlineY);
                     ctx.stroke();
                   }
+
+                  if (NOTE_COLLECT && run.commentId) {
+                    NOTE_COLLECT.push({ id: run.commentId, text: run.comment, color: run.commentColor, x0: curX, x1: curX + run.width, y: lineY, fs: currentFs, gap: /^\u200A+$/.test(run.text), colL: NOTE_BOUNDS ? NOTE_BOUNDS[0] : undefined, colR: NOTE_BOUNDS ? NOTE_BOUNDS[1] : undefined });
+                  }
                     
                   curX += run.width;
                 });
-                lineY += currentFs + currentSpacing;
+                lineY += currentFs + currentSpacing + (NOTE_BELOW ? (line.noteExtra || 0) : 0);
               });
               return lineY;
             };
@@ -7711,12 +8090,14 @@
               }
 
               // 원문 렌더링
+              notesBegin(textLeft, contentX + contentW);
               let nextLineY = drawRunList(b.lines, textLeft, curY + b.nameHeaderH + (effFontSize / 2), effFontSize, b.lineSpacing, b.prof.textColor, 1.0);
 
               if (b.transLines && b.transLines.length > 0) {
                 let transCenterY = nextLineY - effFontSize - b.lineSpacing + (effFontSize / 2) + b.transGap + (b.transFs / 2);
                 drawRunList(b.transLines, textLeft, transCenterY, b.transFs, Math.round(b.transFs * 0.32), b.prof.textColor, 0.60);
               }
+              notesEnd();
 
               curY += b.blockH + 28;
             }
@@ -7773,12 +8154,14 @@
               ctx.textAlign = 'left';
               ctx.textBaseline = 'middle';
 
+              notesBegin(bx + b.bubblePadX, bx + b.bubbleW - b.bubblePadX);
               let nextLineY = drawRunList(b.lines, bx + b.bubblePadX, by + b.bubblePadY + (effFontSize / 2), effFontSize, b.lineSpacing, b.prof.textColor, 1.0);
 
               if (b.transLines && b.transLines.length > 0) {
                 let transCenterY = nextLineY - effFontSize - b.lineSpacing + (effFontSize / 2) + b.transGap + (b.transFs / 2);
                 drawRunList(b.transLines, bx + b.bubblePadX, transCenterY, b.transFs, Math.round(b.transFs * 0.32), b.prof.textColor, 0.60);
               }
+              notesEnd();
 
               curY += b.blockH + 10;
             }
@@ -9223,6 +9606,121 @@
     // ==========================================
     // 2단(소설형) · 제목 문단(#) · 본문 사진([사진N]) · 사진 크롭
     // ==========================================
+    var NOTE_COLLECT = null; // ((구절|코멘트)) 위치 수집용 (그리는 동안만)
+    // 코멘트 글자 크기 (본문 대비)
+    function noteFontSize(fs) { return Math.max(12, fs * 0.72); }
+    var NOTE_BELOW = true; // true: 코멘트를 구절 아래 / false: 구절 위
+    // 코멘트가 달린 줄은 위쪽을 모자란 만큼만 띄움 (다른 줄은 그대로)
+    function applyNoteExtra(lines, fs, step) {
+      if (step === undefined) step = fs * state.lineHeightMult;
+      let total = 0;
+      lines.forEach(l => {
+        const has = l.runs && l.runs.some(r => r.commentId);
+        const need = NOTE_BELOW ? fs * 1.4 + noteFontSize(fs) : fs * 1.2 + noteFontSize(fs);
+        l.noteExtra = has ? Math.max(0, need - step) : 0;
+        total += l.noteExtra;
+      });
+      return total;
+    }
+    // 코멘트 글도 서식(검열·굵게·색 등) 적용해서 한 줄로
+    // 자간은 px 고정값이라, 작은 코멘트에서는 글자 크기 비율만큼 줄여서 적용
+    function withNoteSpacing(cfs, baseFs, fn) {
+      const prev = state.letterSpacing;
+      state.letterSpacing = prev * (baseFs > 0 ? cfs / baseFs : 1);
+      try { return fn(); } finally { state.letterSpacing = prev; }
+    }
+    function noteRuns(text, cfs, baseFs) {
+      return withNoteSpacing(cfs, baseFs, () => noteRunsRaw(text, cfs));
+    }
+    function noteRunsRaw(text, cfs) {
+      const ln = tokenizeRunsToLines(String(text || '').replace(/\n/g, ' '), cfs, state.font, state.letterSpacing, 1e9)[0] || { runs: [], width: 0 };
+      ln.runs.forEach(r => { if (!r.bold) r.fontStr = r.fontStr.replace(/^(italic )?400 /, (m, it) => (it || '') + '600 '); });
+      // 굵기를 바꿨으니 폭 다시 재기
+      let w = 0;
+      ln.runs.forEach(r => {
+        ctx.font = r.fontStr;
+        let rw = 0;
+        splitGraphemes(r.text).forEach(ch => { rw += ctx.measureText(ch).width + state.letterSpacing; });
+        r.width = rw; w += rw;
+      });
+      return { runs: ln.runs, width: w };
+    }
+    // 말풍선처럼 글 폭에 맞춰지는 상자: 코멘트가 들어갈 폭
+    function notesNeedW(lines, fs) {
+      let need = 0;
+      const seen = new Set();
+      const fam = getFontFamily(state.font);
+      (lines || []).forEach(l => {
+        let off = 0;
+        (l.runs || []).forEach(r => {
+          if (r.commentId && !seen.has(r.commentId)) {
+            seen.add(r.commentId);
+            // 구절 위치만큼 더 넓히지 않고, 코멘트 길이만큼만 확보 (넘치면 본문처럼 왼쪽으로 밀어서 맞춤)
+            need = Math.max(need, noteRuns(r.comment, noteFontSize(fs), fs).width);
+          }
+          off += r.width || 0;
+        });
+      });
+      return need;
+    }
+    var NOTE_BOUNDS = null; // 코멘트가 넘지 않을 글 영역 [왼쪽, 오른쪽]
+    function notesBegin(L, R) {
+      if (!/\(\([\s\S]+?\)\)/.test(state.text)) return;
+      NOTE_COLLECT = []; NOTE_BOUNDS = [L, R];
+    }
+    function notesEnd() {
+      const recs = NOTE_COLLECT;
+      NOTE_COLLECT = null; NOTE_BOUNDS = null;
+      if (recs && recs.length) drawInlineNotes(recs);
+    }
+    function drawInlineNotes(recs) {
+      const theme = (state.textColors && state.textColors[0]) || state.ink;
+      const fam = getFontFamily(state.font);
+      recs.forEach(r => {
+        if (r.gap) return;
+        ctx.save();
+        ctx.strokeStyle = r.color || theme;
+        ctx.lineWidth = Math.max(1.5, r.fs * 0.085);
+        ctx.lineCap = 'round';
+        const uy = r.y + r.fs * 0.59;
+        ctx.beginPath(); ctx.moveTo(r.x0 + 1, uy); ctx.lineTo(r.x1 - 1, uy); ctx.stroke();
+        ctx.restore();
+      });
+      const firsts = [];
+      const seen = new Set();
+      recs.forEach(r => { if (!seen.has(r.id)) { seen.add(r.id); firsts.push(r); } });
+      const byLine = new Map();
+      firsts.forEach(r => { const k = Math.round(r.y); if (!byLine.has(k)) byLine.set(k, []); byLine.get(k).push(r); });
+      byLine.forEach(list => {
+        list.sort((p, q) => p.x0 - q.x0);
+        let prevEnd = -Infinity;
+        list.forEach(r => {
+          const fsz = r.fs;
+          let cfs = noteFontSize(fsz);
+          const colL = (r.colL ?? r.x0), colR = (r.colR ?? (r.x0 + 99999));
+          let nr = noteRuns(r.text, cfs, fsz);
+          let w = nr.width;
+          const maxW = colR - colL;
+          if (w > maxW && w > 0) { cfs = Math.max(9, cfs * maxW / w); nr = noteRuns(r.text, cfs, fsz); w = nr.width; }
+          let x = r.x0;
+          if (x + w > colR) x = colR - w;
+          if (x < colL) x = colL;
+          if (x < prevEnd + cfs * 0.6) x = prevEnd + cfs * 0.6;
+          prevEnd = x + w;
+          ctx.save();
+          const ny = NOTE_BELOW ? r.y + fsz * 0.78 + cfs * 0.8 : r.y - fsz * 0.54 - cfs * 0.2;
+          withNoteSpacing(cfs, fsz, () => drawRunsLine(nr.runs, x, ny - cfs * 0.36, cfs, r.color || theme, 1));
+          ctx.restore();
+          ctx.textAlign = 'left';
+        });
+      });
+    }
+
+    function lineExtraSum(lines, k) {
+      let t = 0;
+      for (let i = 0; i < Math.min(k, lines.length); i++) t += (lines[i].noteExtra || 0);
+      return t;
+    }
     var TEXT_SPACE_EXTRA = 0; // 양쪽 정렬: 띄어쓰기 한 칸에 더할 폭 (그리는 동안만)
 
     // 프리텐다드 얇은 굵기(제목용) 미리 불러오기
@@ -9262,14 +9760,36 @@
       // 앞에서 k줄(원문→번역 순)까지의 높이
       const L = b.lines.length;
       const tl = b.transFs * state.lineHeightMult;
-      if (b.transCont) return k * tl;
-      if (k <= L) return k * b.lineHeight;
-      return L * b.lineHeight + b.transGap + (k - L) * tl;
+      const tls = b.transLines || [];
+      if (b.transCont) return k * tl + lineExtraSum(tls, k);
+      if (k <= L) return k * b.lineHeight + lineExtraSum(b.lines, k);
+      return L * b.lineHeight + lineExtraSum(b.lines, L) + b.transGap + (k - L) * tl + lineExtraSum(tls, k - L);
+    }
+    function blockHasNoteExtra(b) {
+      return (b.lines || []).some(l => l.noteExtra) || (b.transLines || []).some(l => l.noteExtra);
     }
 
     function splitNormalBlock(b, k) {
       const L = b.lines.length;
       const tl = b.transFs * state.lineHeightMult;
+      if (blockHasNoteExtra(b)) {
+        const firstH = normalUnitHeight(b, k);
+        if (b.transCont) {
+          return [{ ...b, transLines: b.transLines.slice(0, k), height: firstH },
+                  { ...b, transLines: b.transLines.slice(k), height: b.height - firstH }];
+        }
+        if (k <= L) {
+          const first = { ...b, lines: b.lines.slice(0, k), transLines: [], height: firstH };
+          const restLines = b.lines.slice(k);
+          const rest = restLines.length
+            ? { ...b, lines: restLines, height: b.height - firstH }
+            : { ...b, lines: [], transCont: true, transGap: 0, height: b.height - firstH - b.transGap };
+          return [first, rest];
+        }
+        const tk = k - L;
+        return [{ ...b, transLines: b.transLines.slice(0, tk), height: firstH },
+                { ...b, lines: [], transLines: b.transLines.slice(tk), transCont: true, transGap: 0, height: b.height - firstH }];
+      }
       if (b.transCont) {
         const first = { ...b, transLines: b.transLines.slice(0, k), height: k * tl };
         const rest = { ...b, transLines: b.transLines.slice(k), height: (b.transLines.length - k) * tl };
@@ -9392,6 +9912,15 @@
     }
 
     // ---------- UI: 단 나누기 ----------
+    function syncCommentUI() {
+      document.getElementById('tog-show-comments').classList.toggle('on', !state.hideComments);
+    }
+    document.getElementById('tog-show-comments').addEventListener('click', () => {
+      state.hideComments = !state.hideComments;
+      syncCommentUI();
+      render();
+    });
+
     function syncColumnUI() {
       const cols = state.columns === 2 ? 2 : 1;
       document.querySelectorAll('#column-group button').forEach(b => b.classList.toggle('on', Number(b.dataset.cols) === cols));
@@ -9673,23 +10202,29 @@
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('keydown', (e) => {
-        if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+        if (!(e.ctrlKey || e.metaKey)) return;
         let action = null;
+        // 코멘트: Ctrl+Alt+M (웨일·엣지 등에서 Ctrl+Shift+K는 브라우저가 가져감)
+        if (e.altKey && !e.shiftKey && e.code === 'KeyM' && id === 'in-text') action = ['comment'];
+        else if (e.altKey) return;
         // e.code 사용: 한글 입력 상태에서도 동작
-        if (!e.shiftKey && e.code === 'KeyB') action = ['bold'];
+        if (action) { /* 코멘트 */ }
+        else if (!e.shiftKey && e.code === 'KeyB') action = ['bold'];
         else if (!e.shiftKey && e.code === 'KeyI') action = ['italic'];
         else if (!e.shiftKey && e.code === 'KeyU') action = ['underline'];
         else if (e.shiftKey && e.code === 'KeyX') action = ['strike'];
         else if (e.shiftKey && e.code === 'KeyE') action = ['blur'];
         else if (e.shiftKey && e.code === 'KeyH') action = ['mark', state.hlColors[state.curHlSlot]];
+        else if (e.shiftKey && e.code === 'KeyK' && id === 'in-text') action = ['comment'];
         if (!action) return;
         e.preventDefault();
         lastActiveTextInput = el;
         if (e.isComposing) {
           // 한글 조합 중이면 조합이 끝난 직후에 적용
-          el.addEventListener('compositionend', () => setTimeout(() => toggleFormat(...action), 0), { once: true });
+          el.addEventListener('compositionend', () => setTimeout(() => (action[0] === 'comment' ? insertComment() : toggleFormat(...action)), 0), { once: true });
           return;
         }
+        if (action[0] === 'comment') { insertComment(); return; }
         toggleFormat(...action);
       });
     });
@@ -9700,6 +10235,449 @@
     document.getElementById('fmt-underline').addEventListener('click', () => toggleFormat('underline'));
     document.getElementById('fmt-strike').addEventListener('click', () => toggleFormat('strike'));
     document.getElementById('fmt-blur').addEventListener('click', () => toggleFormat('blur'));
+    document.getElementById('fmt-comment').addEventListener('click', () => insertComment());
+
+    // ===================== 단어 대치 =====================
+    // 본문에서 찾을 단어를 전부 찾아, 바뀔 곳을 목록으로 보여주고 고른 곳만 바꿈
+    // (찾은 단어 쌍은 이 브라우저에만 기억 · 프리셋에는 안 들어감)
+    const WR_KEY = 'uxi_word_replace_pairs';
+    const wrModal = document.getElementById('wr-modal');
+    const wrPairsEl = document.getElementById('wr-pairs');
+    const wrListEl = document.getElementById('wr-list');
+    const wrSumEl = document.getElementById('wr-sum');
+    const wrGoBtn = document.getElementById('wr-go');
+    const wrAutoEl = document.getElementById('wr-auto');
+    let wrPairs = [{ from: '', to: '' }];
+    try {
+      const saved = JSON.parse(localStorage.getItem(WR_KEY) || 'null');
+      if (Array.isArray(saved) && saved.length) wrPairs = saved.map(p => ({ from: String(p.from || ''), to: String(p.to || '') }));
+    } catch (e) {}
+    let wrAuto = false; // '다른 단어 속' 자동 제외: 기본 꺼짐
+    let wrManual = new Map(); // 사용자가 직접 켜고 끈 곳
+    let wrMatches = [];
+
+    const wrIsSyl = (c) => !!c && /[가-힣]/.test(c); // 완성된 한글 글자만 (ㅋㅋ 같은 자모는 단어 연결로 안 봄)
+    const wrIsLatin = (c) => !!c && /[A-Za-z0-9]/.test(c);
+    // 이름 뒤에 흔히 붙는 조사·호칭의 첫 글자 (재중이가, 재중오빠, 재중쌤, 재중하고…)
+    const WR_AFTER = '이가은는을를의와과도만아야에께한랑씨님로으까처보마밖조하네오언누형쌤선군양';
+    // 이름 바로 앞에 붙는 성씨 (도다솜, 김재중)
+    const WR_SURNAME = '김이박최정강조윤장임한오서신권황안송류전홍고문양손배백허유남심노하곽성차주우구민진나지엄원천방공현변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예봉경사';
+    let wrJosa = true;
+    const wrJong = (ch) => wrIsSyl(ch) ? (ch.charCodeAt(0) - 0xAC00) % 28 : -1; // 0 받침 없음, 8 ㄹ
+    // 받침 있음 → 없음 (재중 → 민호)
+    const WR_TO_OPEN = [['이에요','예요'],['이었','였'],['이에게','에게'],['이한테','한테'],['이하고','하고'],['이라고','라고'],['이라서','라서'],['이랑','랑'],['이가','가'],['이는','는'],['이를','를'],['이도','도'],['이만','만'],['이의','의'],['이네','네'],['이와','와'],['이야','야'],['이나','나'],['이란','란'],['으로','로'],['이','가'],['은','는'],['을','를'],['과','와'],['아','야']];
+    // 받침 없음 → 있음 (민호 → 재중)
+    const WR_TO_CLOSED = [['예요','이에요'],['였','이었'],['라고','이라고'],['라서','이라서'],['랑','이랑'],['가','이'],['는','은'],['를','을'],['와','과'],['야','아'],['로','으로'],['나','이나'],['란','이란'],['네','이네']];
+    // 뒤에 붙은 조사를 바뀐 이름 받침에 맞춤 → [원래 조사, 바꿀 조사] 또는 null
+    function wrFixJosa(text, end, from, to) {
+      const a = wrJong(from[from.length - 1]), b = wrJong(to[to.length - 1]);
+      if (a < 0 || b < 0) return null;
+      let rules = null;
+      if (a > 0 && b === 0) rules = WR_TO_OPEN;
+      else if (a === 0 && b > 0) rules = WR_TO_CLOSED.filter(r => !(r[0] === '로' && b === 8));
+      else if (a > 0 && b > 0) {
+        if (a === 8 && b !== 8) rules = [['로', '으로']];
+        else if (a !== 8 && b === 8) rules = [['으로', '로']];
+      }
+      if (!rules) return null;
+      for (const [src, dst] of rules) {
+        if (text.startsWith(src, end) && !wrIsSyl(text[end + src.length])) return [src, dst];
+      }
+      return null;
+    }
+
+    function wrSave() {
+      try { localStorage.setItem(WR_KEY, JSON.stringify(wrPairs)); } catch (e) {}
+    }
+
+    function wrRenderPairs() {
+      wrPairsEl.innerHTML = '';
+      wrPairs.forEach((p, i) => {
+        const row = document.createElement('div');
+        row.className = 'wr-pair';
+        const a = document.createElement('input');
+        a.type = 'text'; a.placeholder = '찾을 단어'; a.value = p.from; a.spellcheck = false;
+        const arrow = document.createElement('button');
+        arrow.type = 'button';
+        arrow.className = 'wr-arrow';
+        arrow.title = '이 쌍 방향 바꾸기';
+        arrow.tabIndex = -1; // Tab은 찾을 단어 → 바꿀 단어로 바로
+        arrow.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+        const b = document.createElement('input');
+        b.type = 'text'; b.placeholder = '바꿀 단어'; b.value = p.to; b.spellcheck = false;
+        const del = document.createElement('button');
+        del.type = 'button'; del.className = 'wr-del'; del.title = '이 단어 빼기';
+        del.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        arrow.addEventListener('click', () => {
+          [p.from, p.to] = [p.to, p.from];
+          wrSave(); wrManual = new Map(); wrRenderPairs(); wrScan();
+        });
+        a.addEventListener('input', () => { p.from = a.value; wrSave(); wrScan(); });
+        b.addEventListener('input', () => { p.to = b.value; wrSave(); wrScan(); });
+        del.addEventListener('click', () => {
+          wrPairs.splice(i, 1);
+          if (!wrPairs.length) wrPairs.push({ from: '', to: '' });
+          wrSave(); wrRenderPairs(); wrScan();
+        });
+        [a, b].forEach(inp => inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); wrApply(); }
+        }));
+        row.append(a, arrow, b, del);
+        wrPairsEl.appendChild(row);
+      });
+    }
+
+    function wrScan() {
+      const text = document.getElementById('in-text').value;
+      const found = [];
+      wrPairs.forEach(p => {
+        const from = p.from;
+        if (!from) return;
+        let i = text.indexOf(from);
+        while (i !== -1) {
+          found.push({ start: i, end: i + from.length, from, to: p.to });
+          i = text.indexOf(from, i + from.length);
+        }
+      });
+      // 겹치면 앞에 있는 것(같은 자리면 긴 단어)만
+      found.sort((x, y) => x.start - y.start || (y.end - y.start) - (x.end - x.start));
+      const kept = [];
+      let lastEnd = -1;
+      found.forEach(m => { if (m.start >= lastEnd) { kept.push(m); lastEnd = m.end; } });
+
+      kept.forEach(m => {
+        const prev = text[m.start - 1], prev2 = text[m.start - 2], next = text[m.end];
+        const first = m.from[0], last = m.from[m.from.length - 1];
+        let inside = false;
+        if (wrIsSyl(first) && wrIsSyl(prev) && !(WR_SURNAME.includes(prev) && !wrIsSyl(prev2))) inside = true;
+        if (wrIsSyl(last) && wrIsSyl(next) && !WR_AFTER.includes(next)) inside = true;
+        if (wrIsLatin(first) && wrIsLatin(prev)) inside = true;
+        if (wrIsLatin(last) && wrIsLatin(next)) inside = true;
+        m.inside = inside;
+        m.key = m.start + ':' + m.from;
+        m.on = wrManual.has(m.key) ? wrManual.get(m.key) : !(wrAuto && inside);
+
+        // 위치 · 앞뒤 문맥
+        const lineStart = text.lastIndexOf('\n', m.start - 1) + 1;
+        let lineEnd = text.indexOf('\n', m.end); if (lineEnd === -1) lineEnd = text.length;
+        const lineNo = text.slice(0, m.start).split('\n').length;
+        const line = text.slice(lineStart, lineEnd);
+        const bubble = line.match(/^\s*\[([1-6])\]/);
+        m.loc = bubble ? `[${bubble[1]}] 말풍선 · ${lineNo}번째 줄` : `${lineNo}번째 줄`;
+        const CTX = 18;
+        const s0 = Math.max(lineStart, m.start - CTX), e0 = Math.min(lineEnd, m.end + CTX);
+        m.before = (s0 > lineStart ? '…' : '') + text.slice(s0, m.start);
+        m.after = text.slice(m.end, e0) + (e0 < lineEnd ? '…' : '');
+      });
+      // 조사 자동 맞춤: 바꿀 범위를 조사까지 늘림
+      kept.forEach((m, k) => {
+        m.end2 = m.end; m.fromFull = m.from; m.toFull = m.to;
+        if (!wrJosa || !m.to) return;
+        const j = wrFixJosa(text, m.end, m.from, m.to);
+        if (!j) return;
+        const nextM = kept[k + 1];
+        if (nextM && nextM.start < m.end + j[0].length) return;
+        m.end2 = m.end + j[0].length;
+        m.fromFull = m.from + j[0];
+        m.toFull = m.to + j[1];
+        const lineEnd2 = (() => { const e = text.indexOf('\n', m.end2); return e === -1 ? text.length : e; })();
+        const e1 = Math.min(lineEnd2, m.end2 + 18);
+        m.after = text.slice(m.end2, e1) + (e1 < lineEnd2 ? '…' : '');
+      });
+      wrMatches = kept;
+      wrRenderList();
+    }
+
+    function wrRenderList() {
+      if (wrModal.classList.contains('show') && !wrSetForm) wrRenderSets();
+      const hasWord = wrPairs.some(p => p.from);
+      const on = wrMatches.filter(m => m.on).length;
+      const off = wrMatches.length - on;
+      wrSumEl.innerHTML = hasWord
+        ? `<span>찾은 곳 ${wrMatches.length}</span><span class="on">바꿀 곳 ${on}</span>${off ? `<span class="off">제외 ${off}</span>` : ''}`
+        : '';
+      document.getElementById('wr-go-text').textContent = on ? `${on}곳 바꾸기` : '바꾸기';
+      wrGoBtn.classList.toggle('zero', !on);
+      document.getElementById('wr-censor').classList.toggle('zero', !on);
+      if (!hasWord) { wrListEl.innerHTML = '<div class="wr-empty">찾을 단어를 입력하면<br>바뀔 곳이 여기에 모두 표시됩니다.</div>'; return; }
+      if (!wrMatches.length) { wrListEl.innerHTML = '<div class="wr-empty">본문에서 찾은 곳이 없습니다.</div>'; return; }
+      const multi = wrPairs.filter(p => p.from).length > 1;
+      wrListEl.innerHTML = '';
+      wrMatches.forEach(m => {
+        const row = document.createElement('div');
+        row.className = 'wr-row' + (m.on ? '' : ' off');
+        row.innerHTML =
+          `<span class="wr-cb">✓</span><div style="flex:1;min-width:0">` +
+          `<div class="wr-meta"><span class="wr-loc">${escapeHtml(m.loc)}</span>` +
+          (multi || m.to ? `<span class="wr-chip">${escapeHtml(m.fromFull)} → ${escapeHtml(m.toFull || '(지움)')}</span>` : '') +
+          (m.fromFull !== m.from ? '<span class="wr-chip josa">조사 맞춤</span>' : '') +
+          (m.inside ? '<span class="wr-tag">단어 일부</span>' : '') +
+          `</div><div class="wr-snip">${escapeHtml(m.before)}<span class="wr-m">${escapeHtml(m.fromFull)}</span>${escapeHtml(m.after)}</div></div>`;
+        row.addEventListener('click', () => {
+          m.on = !m.on;
+          wrManual.set(m.key, m.on);
+          wrRenderList();
+        });
+        wrListEl.appendChild(row);
+      });
+    }
+
+    function wrSetAll(val) {
+      wrMatches.forEach(m => { m.on = val; wrManual.set(m.key, val); });
+      wrRenderList();
+    }
+
+    // ---------- 세트: 단어 쌍 묶음 저장 (이 브라우저에만, 프리셋과 별개) ----------
+    const WR_SETS_KEY = 'uxi_word_replace_sets';
+    const wrSetsEl = document.getElementById('wr-sets');
+    let wrSets = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(WR_SETS_KEY) || 'null');
+      if (Array.isArray(saved)) wrSets = saved.filter(x => x && x.name && Array.isArray(x.pairs))
+        .map(x => ({ name: String(x.name), pairs: x.pairs.map(p => ({ from: String(p.from || ''), to: String(p.to || '') })) }));
+    } catch (e) {}
+    let wrSetForm = false;
+    let wrSetConfirm = -1;
+    const wrFilled = (pairs) => pairs.filter(p => p.from || p.to);
+    const wrSameSet = (a, b) => {
+      const x = wrFilled(a), y = wrFilled(b);
+      return x.length > 0 && x.length === y.length && x.every((p, i) => p.from === y[i].from && p.to === y[i].to);
+    };
+    function wrSaveSets() {
+      try { localStorage.setItem(WR_SETS_KEY, JSON.stringify(wrSets)); } catch (e) {}
+    }
+    function wrRenderSets() {
+      wrSetsEl.innerHTML = '';
+      const label = document.createElement('span');
+      label.className = 'wr-sets-label';
+      label.textContent = '세트';
+      wrSetsEl.appendChild(label);
+      wrSets.forEach((set, i) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'wr-set' + (wrSetConfirm === i ? ' confirm' : (wrSameSet(set.pairs, wrPairs) ? ' on' : ''));
+        chip.title = wrFilled(set.pairs).map(p => `${p.from} → ${p.to || '(지움)'}`).join('\n');
+        const name = document.createElement('span');
+        name.className = 'wr-set-name';
+        name.textContent = wrSetConfirm === i ? '삭제할까요?' : set.name;
+        const x = document.createElement('span');
+        x.className = 'wr-set-x';
+        x.title = '세트 삭제';
+        x.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        chip.append(name, x);
+        chip.addEventListener('click', (e) => {
+          if (e.target.closest('.wr-set-x') || wrSetConfirm === i) {
+            if (wrSetConfirm === i) { wrSets.splice(i, 1); wrSaveSets(); wrSetConfirm = -1; }
+            else wrSetConfirm = i;
+            wrRenderSets();
+            return;
+          }
+          wrSetConfirm = -1;
+          wrPairs = set.pairs.map(p => ({ ...p }));
+          if (!wrPairs.length) wrPairs.push({ from: '', to: '' });
+          wrSave(); wrManual = new Map(); wrRenderPairs(); wrScan();
+        });
+        wrSetsEl.appendChild(chip);
+      });
+      if (wrSetForm) {
+        const form = document.createElement('span');
+        form.className = 'wr-set-form';
+        const inp = document.createElement('input');
+        inp.type = 'text'; inp.placeholder = '세트 이름'; inp.maxLength = 20;
+        const first = wrFilled(wrPairs)[0];
+        inp.value = first ? (first.from + (wrFilled(wrPairs).length > 1 ? ` 외 ${wrFilled(wrPairs).length - 1}` : '')) : '';
+        const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'ok'; ok.textContent = '저장';
+        const no = document.createElement('button'); no.type = 'button'; no.className = 'no'; no.textContent = '취소';
+        const doSave = () => {
+          const nm = inp.value.trim();
+          if (!nm) { inp.focus(); return; }
+          const pairs = wrFilled(wrPairs).map(p => ({ ...p }));
+          const at = wrSets.findIndex(x => x.name === nm);
+          if (at >= 0) wrSets[at].pairs = pairs; else wrSets.push({ name: nm, pairs });
+          wrSaveSets(); wrSetForm = false; wrRenderSets();
+        };
+        ok.addEventListener('click', doSave);
+        no.addEventListener('click', () => { wrSetForm = false; wrRenderSets(); });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); doSave(); }
+          if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); wrSetForm = false; wrRenderSets(); }
+        });
+        form.append(inp, ok, no);
+        wrSetsEl.appendChild(form);
+        setTimeout(() => { inp.focus(); inp.select(); }, 0);
+      } else {
+        const save = document.createElement('button');
+        save.type = 'button';
+        save.className = 'wr-set-save';
+        save.textContent = '+ 지금 단어를 세트로 저장';
+        save.addEventListener('click', () => {
+          if (!wrFilled(wrPairs).some(p => p.from)) return;
+          wrSetForm = true; wrSetConfirm = -1; wrRenderSets();
+        });
+        wrSetsEl.appendChild(save);
+      }
+    }
+
+    // ---------- 검열로 가리기: 체크된 곳의 찾을 단어를 ||…||로 ----------
+    function wrCensor() {
+      const picks = wrMatches.filter(m => m.on);
+      if (!picks.length) return;
+      const ta = document.getElementById('in-text');
+      let text = ta.value;
+      for (let k = picks.length - 1; k >= 0; k--) {
+        const m = picks[k];
+        const already = text.slice(m.start - 2, m.start) === '||' && text.slice(m.end, m.end + 2) === '||';
+        if (already) continue;
+        text = text.slice(0, m.start) + '||' + text.slice(m.start, m.end) + '||' + text.slice(m.end);
+      }
+      closeWordReplace();
+      replaceTextRange(ta, 0, ta.value.length, text);
+      ta.setSelectionRange(0, 0);
+      state.text = ta.value;
+      render();
+    }
+
+    function openWordReplace() {
+      const ta = document.getElementById('in-text');
+      // 드래그한 짧은 단어가 있으면 찾을 단어로 채움
+      const sel = ta.value.substring(ta.selectionStart, ta.selectionEnd).trim();
+      if (sel && sel.length <= 30 && !sel.includes('\n')) {
+        if (!wrPairs.some(p => p.from === sel)) {
+          const empty = wrPairs.find(p => !p.from);
+          if (empty) empty.from = sel; else wrPairs.push({ from: sel, to: '' });
+          wrSave();
+        }
+      }
+      wrManual = new Map();
+      wrSetForm = false; wrSetConfirm = -1;
+      wrRenderPairs();
+      wrScan();
+      wrRenderSets();
+      wrModal.classList.add('show');
+      // 바꿀 단어가 빈 첫 쌍으로 커서
+      const idx = Math.max(0, wrPairs.findIndex(p => !p.from || !p.to));
+      const inputs = wrPairsEl.querySelectorAll('.wr-pair')[idx]?.querySelectorAll('input');
+      if (inputs) (wrPairs[idx].from ? inputs[1] : inputs[0]).focus();
+    }
+
+    function closeWordReplace() {
+      wrCloseTips();
+      wrModal.classList.remove('show');
+    }
+
+    function wrApply() {
+      const picks = wrMatches.filter(m => m.on);
+      if (!picks.length) return;
+      const ta = document.getElementById('in-text');
+      let text = ta.value;
+      for (let k = picks.length - 1; k >= 0; k--) {
+        const m = picks[k];
+        text = text.slice(0, m.start) + m.toFull + text.slice(m.end2);
+      }
+      closeWordReplace();
+      replaceTextRange(ta, 0, ta.value.length, text); // 한 번에 바꿔서 Ctrl+Z 한 번으로 되돌리기
+      ta.setSelectionRange(0, 0);
+      state.text = ta.value;
+      render();
+    }
+
+    document.getElementById('btn-word-replace').addEventListener('click', openWordReplace);
+    document.getElementById('wr-close').addEventListener('click', closeWordReplace);
+    document.getElementById('wr-cancel').addEventListener('click', closeWordReplace);
+    document.getElementById('wr-go').addEventListener('click', wrApply);
+    document.getElementById('wr-censor').addEventListener('click', wrCensor);
+    document.getElementById('wr-flip').addEventListener('click', () => {
+      wrPairs.forEach(p => { [p.from, p.to] = [p.to, p.from]; });
+      wrSave(); wrManual = new Map(); wrRenderPairs(); wrScan();
+    });
+    document.getElementById('wr-add').addEventListener('click', () => {
+      wrPairs.push({ from: '', to: '' });
+      wrSave(); wrRenderPairs();
+      const rows = wrPairsEl.querySelectorAll('.wr-pair');
+      rows[rows.length - 1].querySelector('input').focus();
+    });
+    document.getElementById('wr-all-on').addEventListener('click', () => wrSetAll(true));
+    document.getElementById('wr-all-off').addEventListener('click', () => wrSetAll(false));
+    // ? 버튼: 누르면 설명 말풍선 (모바일에서도 보이게)
+    function wrCloseTips() {
+      wrModal.querySelectorAll('.wr-tip.show').forEach(t => t.classList.remove('show'));
+      wrModal.querySelectorAll('.wr-help.on').forEach(b => b.classList.remove('on'));
+    }
+    // 말풍선은 카드 밖(창 맨 위 층)에 두고 버튼 위치에 맞춰 띄움 → 카드에 안 갇힘
+    wrModal.querySelectorAll('.wr-tip').forEach(t => wrModal.appendChild(t));
+    function wrPlaceTip(tip, btn) {
+      const r = btn.getBoundingClientRect();
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      const cx = r.left + r.width / 2;
+      let left = Math.min(Math.max(8, cx - w + 20), vw - w - 8);
+      let top = r.top - h - 10;
+      const below = top < 8;
+      if (below) top = Math.min(r.bottom + 10, vh - h - 8);
+      tip.classList.toggle('below', below);
+      tip.style.left = left + 'px';
+      tip.style.top = top + 'px';
+      tip.style.setProperty('--ax', Math.min(Math.max(14, cx - left), w - 14) + 'px');
+    }
+    wrModal.querySelectorAll('.wr-help').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const tip = document.getElementById(btn.dataset.tip);
+        const open = tip.classList.contains('show');
+        wrCloseTips();
+        if (!open) { tip.classList.add('show'); btn.classList.add('on'); wrPlaceTip(tip, btn); }
+      });
+    });
+    window.addEventListener('resize', wrCloseTips);
+    document.getElementById('wr-list').addEventListener('scroll', wrCloseTips);
+    wrModal.addEventListener('click', (e) => { if (!e.target.closest('.wr-help')) wrCloseTips(); });
+    const wrJosaEl = document.getElementById('wr-josa');
+    wrJosaEl.addEventListener('click', () => {
+      wrJosa = !wrJosa;
+      wrJosaEl.classList.toggle('on', wrJosa);
+      wrScan();
+    });
+    wrAutoEl.addEventListener('click', () => {
+      wrAuto = !wrAuto;
+      wrAutoEl.classList.toggle('on', wrAuto);
+      wrManual = new Map();
+      wrScan();
+    });
+    wrModal.addEventListener('mousedown', (e) => { if (e.target === wrModal) closeWordReplace(); });
+    // Ctrl(⌘)+H: 페이지 어디에 있든 단어 대치 열기 (브라우저 방문 기록보다 먼저 받음)
+    document.addEventListener('keydown', (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.code !== 'KeyH') return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!wrModal.classList.contains('show')) openWordReplace();
+    }, true);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && wrModal.classList.contains('show')) closeWordReplace();
+    });
+
+    // 코멘트: 드래그한 글을 ((구절|)) 로 감싸고, 커서를 | 뒤에 둠 (바로 코멘트 입력)
+    function insertComment() {
+      const ta = document.getElementById('in-text');
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const sel = ta.value.substring(start, end);
+      const core = sel.trim();
+      let insert, caret;
+      if (core) {
+        const lead = sel.match(/^\s*/)[0];
+        const trail = sel.match(/\s*$/)[0];
+        insert = `${lead}((${core}|))${trail}`;
+        caret = start + lead.length + 2 + core.length + 1;
+      } else {
+        insert = `${sel}((|))`;
+        caret = start + sel.length + 2;
+      }
+      replaceTextRange(ta, start, end, insert);
+      ta.setSelectionRange(caret, caret);
+      state.text = ta.value;
+      ta.focus();
+      render();
+    }
     
     // --- 형광펜 듀얼 슬롯 로직 ---
     const hlBtn = document.getElementById('fmt-hl-btn');
@@ -11351,6 +12329,7 @@
       state.columns = preset.columns === 2 ? 2 : 1; // 단 설정이 없던 예전 프리셋은 1단
       state.novelIndent = !!preset.novelIndent;
       state.novelJustify = !!preset.novelJustify;
+      state.hideComments = !!preset.hideComments; // 코멘트 숨기기가 없던 예전 프리셋은 보이기
 
       const inText = document.getElementById('in-text');
       inText.value = state.text || '';
@@ -11435,6 +12414,7 @@
       syncFontUI();
         syncGroup('valign-group', 'valign', state.vAlign || 'middle');
         syncColumnUI();
+        syncCommentUI();
       
       // 기존 syncGroup('ratio-group', 'ratio', state.ratio); 대신:
       document.querySelectorAll('#ratio-group button:not(#btn-ratio-expand), #ratio-extra-group button, #btn-ratio-auto').forEach(b => {
