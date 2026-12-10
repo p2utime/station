@@ -9676,8 +9676,17 @@
     function drawInlineNotes(recs) {
       const theme = (state.textColors && state.textColors[0]) || state.ink;
       const fam = getFontFamily(state.font);
-      recs.forEach(r => {
-        if (r.gap) return;
+      // 밑줄: 같은 코멘트·같은 줄의 서식 조각들을 하나로 이어서 한 번에 그음 (조각 경계에서 끊기지 않게)
+      const segs = [];
+      recs.filter(r => !r.gap).slice().sort((p, q) => (p.y - q.y) || (p.x0 - q.x0)).forEach(r => {
+        const last = segs[segs.length - 1];
+        if (last && last.id === r.id && Math.abs(last.y - r.y) < 0.5 && r.x0 <= last.x1 + 1.5) {
+          last.x1 = Math.max(last.x1, r.x1);
+        } else {
+          segs.push({ id: r.id, y: r.y, fs: r.fs, color: r.color, x0: r.x0, x1: r.x1 });
+        }
+      });
+      segs.forEach(r => {
         ctx.save();
         ctx.strokeStyle = r.color || theme;
         ctx.lineWidth = Math.max(1.5, r.fs * 0.085);
